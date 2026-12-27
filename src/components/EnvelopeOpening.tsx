@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { wedding } from '../config';
+import { poruwa, reception, wedding } from '../config';
 import { currentGuest } from '../guest';
 
 export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () => void, onMusicStart?: () => void }) {
@@ -219,7 +219,14 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
           color: #3B1C22;
         }
 
+        .text-event {
+          line-height: 1.6;
+          margin-top: 8px;
+          letter-spacing: 0.12em;
+        }
+
         .text-church {
+          display: block;
           font-family: "Cormorant Garamond", serif;
           font-size: 14px;
           font-style: italic;
@@ -344,10 +351,21 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
         @media (max-width: 600px) {
           .envelope-container {
             width: 340px;
-            height: 520px;
+            height: min(600px, 85vh);
           }
           .text-names {
-            font-size: 46px;
+            font-size: 42px;
+            margin-bottom: 0;
+          }
+          .text-eyebrow {
+            letter-spacing: 0.25em;
+            margin-bottom: 8px;
+          }
+          .divider {
+            margin: 8px 0;
+          }
+          .text-details {
+            line-height: 1.8;
           }
           .text-ampersand {
             font-size: 32px;
@@ -433,9 +451,13 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
 
               <div className="text-details">
                 Request the honour of your presence<br />
-                <span className="text-date">Wednesday 10 March 2027 At {wedding.poruwaTime}</span>
-                <span className="text-church">{wedding.venue}</span><br />
-                {wedding.venueArea}
+                <span className="text-date">{wedding.dateText.full}</span>
+                {[poruwa, reception].map((event) => (
+                  <div key={event.title} className="text-event">
+                    {event.title} · {event.time}
+                    <span className="text-church">{event.venue}, {event.area}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

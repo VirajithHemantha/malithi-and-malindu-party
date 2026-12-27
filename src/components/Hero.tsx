@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { Sparkles, Heart } from 'lucide-react';
-import { wedding } from '../config';
+import { poruwa, reception, wedding } from '../config';
 import { currentGuest } from '../guest';
 import { FloatingPetals } from './FloatingPetals';
 
@@ -94,7 +94,7 @@ export const Hero: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
               <span className="relative text-[16px] sm:text-3xl font-serif text-brand-beige-deep tracking-[0.2em] sm:tracking-[0.4em] font-medium drop-shadow-sm flex items-center gap-2 sm:gap-3 whitespace-nowrap">
                 <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-brand-gold flex-shrink-0" />
-                10 . 03 . 2027
+                {wedding.dateText.numeric}
                 <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-brand-gold flex-shrink-0" />
               </span>
             </div>
@@ -106,7 +106,7 @@ export const Hero: React.FC = () => {
       <div className="absolute left-6 sm:left-10 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-6 mix-blend-multiply opacity-70">
         <div className="w-[1px] h-24 bg-gradient-to-b from-transparent to-brand-beige-deep/50" />
         <p className="writing-mode-vertical text-[11px] uppercase tracking-[0.6em] text-brand-beige-deep font-semibold font-sans">
-          {wedding.venue} • Kurunegala
+          {poruwa.venue} • {reception.area}
         </p>
         <div className="w-[1px] h-24 bg-gradient-to-t from-transparent to-brand-beige-deep/50" />
       </div>
@@ -114,7 +114,7 @@ export const Hero: React.FC = () => {
       <div className="absolute right-6 sm:right-10 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-6 mix-blend-multiply opacity-70">
         <div className="w-[1px] h-24 bg-gradient-to-b from-transparent to-brand-beige-deep/50" />
         <p className="writing-mode-vertical text-[11px] uppercase tracking-[0.6em] text-brand-beige-deep font-semibold font-sans rotate-180">
-          Save the Date • March 2027
+          Save the Date • {wedding.dateText.month}
         </p>
         <div className="w-[1px] h-24 bg-gradient-to-t from-transparent to-brand-beige-deep/50" />
       </div>

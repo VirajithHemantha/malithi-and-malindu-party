@@ -116,7 +116,7 @@ export default function App() {
         <Heart className="w-6 h-6 mx-auto mb-6 text-brand-beige-deep fill-brand-beige/20" />
         <p className="font-display text-4xl sm:text-5xl text-stone-800 mb-2">{wedding.bride} &&nbsp;{wedding.groom}</p>
         <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.4em] font-sans text-stone-400 font-semibold block mb-8">
-          March 10, 2027
+          {wedding.dateText.full}
         </span>
 
       </footer>

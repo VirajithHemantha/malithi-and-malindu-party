@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CheckCircle, Loader2, Heart, Sparkles } from 'lucide-react';
+import { CheckCircle, Loader2, Heart, Phone, Sparkles } from 'lucide-react';
+import { wedding } from '../config';
 import { submitToSheet } from '../submitToSheet';
 
 export const RSVPForm: React.FC = () => {
@@ -66,6 +67,19 @@ export const RSVPForm: React.FC = () => {
           </p>
 
           <div className="w-12 h-[1px] bg-brand-beige/50 mx-auto lg:mx-0" />
+
+          <div className="mt-8 space-y-3">
+            {wedding.contacts.map(({ name, phone }) => (
+              <a
+                key={name}
+                href={`tel:${phone.replace(/\s/g, '').replace(/^0/, '+94')}`}
+                className="flex items-center justify-center lg:justify-start gap-3 font-serif text-lg text-stone-700 hover:text-brand-beige-deep transition-colors"
+              >
+                <Phone className="w-4 h-4 text-brand-beige-deep flex-shrink-0" />
+                {name}: {phone}
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Right Side: Flowing Form */}

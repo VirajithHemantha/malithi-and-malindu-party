@@ -1,14 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Heart, Music, Camera, Utensils, PartyPopper } from 'lucide-react';
-import { wedding } from '../config';
+import { Heart, Music, PartyPopper } from 'lucide-react';
+import { poruwa, reception } from '../config';
 
-// Add a time to an event once it is confirmed; events without one show no time.
 const events = [
-  { time: wedding.poruwaTime, title: 'Poruwa Ceremony', icon: Music, desc: `The traditional and sacred Poruwa ceremony at ${wedding.venue}` },
-  { time: '', title: 'Function Starts', icon: Heart, desc: 'A warm welcome to our loved ones' },
-  { time: '', title: 'Buffet opening', icon: Utensils, desc: 'A grand celebratory feast' },
-  { time: '', title: 'Wedding send off', icon: PartyPopper, desc: 'Farewell as we begin our journey together' },
+  { time: poruwa.time, title: poruwa.title, icon: Music, desc: `The traditional and sacred Poruwa ceremony at ${poruwa.venue}, ${poruwa.area}` },
+  { time: '6:00 PM', title: 'Reception Begins', icon: Heart, desc: `A warm welcome to our loved ones at ${reception.venue}, ${reception.area}` },
+  { time: '11:00 PM', title: 'Farewell', icon: PartyPopper, desc: 'Thank you for celebrating the start of our journey together' },
 ];
 
 export const Timeline: React.FC = () => {
