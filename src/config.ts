@@ -17,4 +17,4 @@ export const mapLinkUrl = `https://www.google.com/maps/search/?api=1&query=${ven
 
 /** Web App URL of the deployed code.ts (Apps Script). */
 export const GOOGLE_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbx6yu9Gc98aGPX0t5aktX28l9uWRxRPIJ_v5gRsFzCoJRtB7adOkH7sjpanmH461pNxsg/exec';
+  'https://script.google.com/macros/s/AKfycbxQcoVCuIK20jxQqk84xyJeVeZu4h1J5AxPiy8y6VrYmWZfdCc8_h4VqVMzLa_SEr4Aag/exec';
