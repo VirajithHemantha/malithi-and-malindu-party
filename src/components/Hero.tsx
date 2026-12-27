@@ -20,11 +20,16 @@ export const Hero: React.FC = () => {
         className="absolute inset-0 z-0 origin-center"
         style={{ y: y1, scale }}
       >
-        <img
-          src="/1.jpg"
-          alt={`${wedding.bride} and ${wedding.groom}`}
+        <video
+          src="/b.mp4"
+          poster="/b-poster.jpg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-label={`${wedding.bride} and ${wedding.groom}`}
           className="w-full h-full object-cover opacity-85"
-          style={{ objectPosition: 'center 15%' }}
+          style={{ objectPosition: 'center 4%' }}
         />
         {/* Soft elegant gradient overlays to ensure text readability & premium feel */}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-ivory via-brand-ivory/50 to-brand-ivory/80" />
