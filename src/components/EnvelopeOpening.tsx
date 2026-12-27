@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { wedding } from '../config';
+import { currentGuest } from '../guest';
 
 export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () => void, onMusicStart?: () => void }) {
   const [opened, setOpened] = useState(false);
-  
-  const params = new URLSearchParams(window.location.search);
-  const prefix = params.get('prefix');
-  const guestName = params.get('name');
 
   useEffect(() => {
     if (opened) {
@@ -412,7 +410,7 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
               </svg>
 
               <div className="text-eyebrow">
-                {guestName ? `Dear ${prefix} ${guestName},` : 'Promise of Love'}
+                {currentGuest ? `Dear ${currentGuest},` : 'Promise of Love'}
               </div>
 
               <div className="divider">
@@ -422,9 +420,9 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
               </div>
 
               <h1 className="text-names">
-                Isuri
+                {wedding.bride}
                 <span className="text-ampersand">&</span>
-                &nbsp;Duvindu
+                {wedding.groom}
               </h1>
 
               <div className="divider">
@@ -435,9 +433,9 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
 
               <div className="text-details">
                 Request the honour of your presence<br />
-                <span className="text-date">Tuesday 05 January 2027 At 09:00 AM</span>
-                <span className="text-church">Hilton Colombo</span><br />
-                Colombo
+                <span className="text-date">Wednesday 10 March 2027 At {wedding.poruwaTime}</span>
+                <span className="text-church">{wedding.venue}</span><br />
+                {wedding.venueArea}
               </div>
             </div>
           </div>
