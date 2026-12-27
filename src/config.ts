@@ -1,6 +1,6 @@
 /** Single source of truth for the wedding details used across the site. */
 export const wedding = {
-  bride: 'Nisansala',
+  bride: 'Dilini',
   groom: 'Tharanga',
   brideParents: ['Mr. Sarath Hemathilaka', 'Mrs. Thushara Hemakumari'],
   groomParents: ['Mr. Ananda Rathnadiwakara', 'Mrs. Chandra Kumari Aluvihare'],
