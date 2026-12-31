@@ -21,10 +21,10 @@ export const Hero: React.FC = () => {
         style={{ y: y1, scale }}
       >
         <img
-          src="/y.jpg"
+          src="/w.jpg"
           alt={`${wedding.bride} and ${wedding.groom}`}
           className="w-full h-full object-cover opacity-85"
-          style={{ objectPosition: 'center 45%' }}
+          style={{ objectPosition: 'center 8%' }}
         />
         {/* Soft elegant gradient overlays to ensure text readability & premium feel */}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-ivory via-brand-ivory/50 to-brand-ivory/80" />
