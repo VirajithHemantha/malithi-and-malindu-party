@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { poruwa, reception, wedding } from '../config';
+import { reception, wedding } from '../config';
 import { currentGuest } from '../guest';
 
 export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () => void, onMusicStart?: () => void }) {
@@ -452,12 +452,10 @@ export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () =
               <div className="text-details">
                 Request the honour of your presence<br />
                 <span className="text-date">{wedding.dateText.full}</span>
-                {[poruwa, reception].map((event) => (
-                  <div key={event.title} className="text-event">
-                    {event.title} · {event.time}
-                    <span className="text-church">{event.venue}, {event.area}</span>
-                  </div>
-                ))}
+                <div className="text-event">
+                  {reception.title} · {reception.time}
+                  <span className="text-church">{reception.venue}, {reception.area}</span>
+                </div>
               </div>
             </div>
           </div>

@@ -5,7 +5,7 @@ export const wedding = {
   brideParents: ['Mr. B.K. Maithree Priyawardhana Rodrigo', 'Mrs. H.M.D. Niranjala Darshani'],
   groomParents: ['Mr. K. Pradeep Samantha', 'Mrs. A.A. Nilanthi Kumari Manike'],
   /** Sri Lanka time, so the countdown is right for guests abroad too. */
-  date: new Date('2027-01-15T10:00:00+05:30'),
+  date: new Date('2027-01-15T18:00:00+05:30'),
   dateText: {
     full: 'Friday, 15 January 2027',
     day: 'Friday, January 15',
@@ -20,20 +20,12 @@ export const wedding = {
 };
 
 /** `mapQuery` is the name Google Maps knows the place by, which can differ from the invitation's. */
-export const poruwa = {
-  title: 'Poruwa Ceremony',
-  time: '10:00 AM',
-  venue: 'Amagi Area Moya',
-  area: 'Roof Top',
-  mapQuery: 'Amagi Aria, Negombo',
-};
-
 export const reception = {
   title: 'Wedding Reception',
-  time: '6:00 PM to 11:00 PM',
+  time: '6:00 PM - 11:00 PM',
   venue: 'Silichester Grand Luxury Banquet Hall',
-  area: 'Veyangoda',
-  mapQuery: 'Silchester Grand Luxury Banquet Hall, Veyangoda',
+  area: 'Veyongoda',
+  mapQuery: 'Silchester Grand, Veyangoda',
 };
 
 export const mapEmbedUrl = (query: string) =>
@@ -43,6 +35,6 @@ export const mapLinkUrl = (query: string) =>
 
 /**
  * Web App URL (ends in /exec) of code.ts deployed for this wedding's Google Sheet.
+ * While empty, the RSVP and wishes forms show an error instead of saving.
  */
-export const GOOGLE_SCRIPT_URL =
-  'https://script.google.com/macros/s/AKfycbzxkfubL3dRGe90hwuwQpwxky36r88MCzCaC0cwNWdJ8MTNVq3jVLM9QHPkYNBDDcJ6mA/exec';
+export const GOOGLE_SCRIPT_URL: string = '';
