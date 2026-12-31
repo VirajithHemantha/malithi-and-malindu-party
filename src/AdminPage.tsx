@@ -33,7 +33,7 @@ export function AdminPage() {
   return (
     <div className="min-h-screen bg-brand-ivory py-10 px-4 font-sans text-stone-800 flex items-center justify-center">
       <Toaster position="top-center" />
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-[0_8px_30px_rgba(176,137,104,0.15)] border border-brand-beige/20 px-6 sm:px-8 py-8">
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-[0_8px_30px_rgba(181,56,106,0.15)] border border-brand-beige/20 px-6 sm:px-8 py-8">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-display mb-2">{wedding.groom} & {wedding.bride}</h1>
           <p className="text-stone-500 text-sm">Invitation link generator</p>

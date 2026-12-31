@@ -69,7 +69,7 @@ export default function App() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1, duration: 1 }}
         onClick={toggleMusic}
-        className="fixed top-6 right-6 z-50 w-12 sm:w-14 h-12 sm:h-14 bg-white/70 backdrop-blur-md rounded-full shadow-[0_8px_30px_rgba(176,137,104,0.15)] flex items-center justify-center border border-brand-beige/50 text-brand-beige-deep hover:scale-105 transition-all duration-300"
+        className="fixed top-6 right-6 z-50 w-12 sm:w-14 h-12 sm:h-14 bg-white/70 backdrop-blur-md rounded-full shadow-[0_8px_30px_rgba(181,56,106,0.15)] flex items-center justify-center border border-brand-beige/50 text-brand-beige-deep hover:scale-105 transition-all duration-300"
       >
         {isMusicPlaying ? <Music className="w-5 h-5 sm:w-6 sm:h-6" /> : <VolumeX className="w-5 h-5 sm:w-6 sm:h-6" />}
       </motion.button>
@@ -80,7 +80,7 @@ export default function App() {
         <CoupleDetails />
       </div>
 
-      <div className="py-24 sm:py-32 bg-white relative">
+      <div className="py-24 sm:py-32 bg-gradient-to-b from-brand-ivory via-white to-white relative">
         <CeremonyDetails />
       </div>
 
@@ -88,7 +88,7 @@ export default function App() {
         <Location />
       </div>
 
-      <div className="py-24 sm:py-32 bg-gradient-to-b from-white to-brand-ivory relative">
+      <div className="py-24 sm:py-32 bg-gradient-to-b from-brand-ivory via-white to-brand-ivory relative">
           <div className="max-w-6xl mx-auto px-6 mb-16 text-center">
             <span className="text-brand-beige-deep uppercase tracking-[0.4em] text-[10px] sm:text-[11px] font-bold drop-shadow-sm">
               The Wait Is Almost Over
@@ -101,12 +101,12 @@ export default function App() {
         <RSVPForm />
       </div>
 
-      <div className="py-24 sm:py-32 bg-gradient-to-b from-brand-ivory to-white relative mt-10">
+      <div className="py-24 sm:py-32 bg-gradient-to-b from-brand-ivory to-white relative">
         <WishesSection />
       </div>
 
       {/* Elegant Footer Signature */}
-      <footer className="py-12 bg-white border-t border-brand-beige/20 text-center relative overflow-hidden mt-10">
+      <footer className="py-12 bg-white border-t border-brand-beige/20 text-center relative overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-brand-beige/10 blur-[80px] rounded-full pointer-events-none" />
         <Heart className="w-6 h-6 mx-auto mb-6 text-brand-beige-deep fill-brand-beige/20" />
         <p className="font-display text-4xl sm:text-5xl text-stone-800 mb-2">{wedding.bride} &&nbsp;{wedding.groom}</p>

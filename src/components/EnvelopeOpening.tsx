@@ -1,480 +1,239 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { reception, wedding } from '../config';
 import { currentGuest } from '../guest';
+import { FloatingPetals } from './FloatingPetals';
 
-export function EnvelopeOpening({ onComplete, onMusicStart }: { onComplete: () => void, onMusicStart?: () => void }) {
+interface EnvelopeOpeningProps {
+  onComplete: () => void;
+  onMusicStart?: () => void;
+}
+
+/** Seconds after the seal is tapped. */
+const CARD_RISES = 1.2;
+const CARD_CENTRES = 2.4;
+const FADE_OUT = 6.2;
+const DONE = 7;
+
+const burstPetals = Array.from({ length: 22 }, (_, i) => {
+  const angle = (i / 22) * Math.PI * 2;
+  const distance = 150 + (i % 4) * 55;
+  return {
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance - 60,
+    rotate: (i % 2 ? 1 : -1) * (180 + i * 14),
+    size: 12 + (i % 3) * 5,
+    color: ['#F29CB7', '#E2799B', '#F7BFD0', '#D85C88'][i % 4],
+  };
+});
+
+const flapShape = 'polygon(0 0, 100% 0, 50% 100%)';
+
+export function EnvelopeOpening({ onComplete, onMusicStart }: EnvelopeOpeningProps) {
   const [opened, setOpened] = useState(false);
+  const [cardOut, setCardOut] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    if (opened) {
-      if (onMusicStart) onMusicStart();
-      const timer = setTimeout(() => {
-        onComplete();
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [opened, onComplete, onMusicStart]);
+    if (!opened) return;
+    const timers = [
+      setTimeout(() => setCardOut(true), CARD_CENTRES * 1000),
+      setTimeout(() => onCompleteRef.current(), DONE * 1000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [opened]);
+
+  const open = () => {
+    if (opened) return;
+    setOpened(true);
+    // Called straight from the tap, because browsers block music that starts any later.
+    onMusicStart?.();
+  };
 
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500&display=swap');
+    <div
+      className="relative h-screen h-[100svh] overflow-hidden flex items-center justify-center"
+      style={{ background: 'radial-gradient(circle at 50% 35%, #FFF8FA 0%, #FFE3EB 50%, #F8BFD0 100%)' }}
+    >
+      <FloatingPetals />
 
-        * {
-          box-sizing: border-box;
-        }
+      <motion.div
+        className="absolute top-[6%] inset-x-0 px-6 text-center z-10"
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: opened ? 0 : 1, y: 0 }}
+        transition={{ duration: opened ? 0.4 : 1 }}
+      >
+        <p className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.35em] text-brand-beige-deep mb-2">
+          A special invitation for
+        </p>
+        <p className="font-serif italic font-semibold text-2xl sm:text-3xl text-brand-mocha [overflow-wrap:anywhere]">
+          {currentGuest || 'You'}
+        </p>
+      </motion.div>
 
-        html, body, #root {
-          width: 100%;
-          min-height: 100%;
-          margin: 0;
-          background: #FAF9F6;
-        }
-
-        .scene {
-          position: relative;
-          min-height: 100vh;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 20px;
-          background: radial-gradient(ellipse at 30% 20%, #FFFFFF 0%, #FAF9F6 40%, #EAE3D2 100%);
-          perspective: 1500px;
-          overflow: hidden;
-          font-family: "Cormorant Garamond", serif;
-        }
-
-        /* Ambient floating orbs */
-        .scene::before,
-        .scene::after {
-          content: '';
-          position: absolute;
-          border-radius: 50%;
-          pointer-events: none;
-          filter: blur(80px);
-        }
-        .scene::before {
-          width: 400px;
-          height: 400px;
-          top: -100px;
-          right: -100px;
-          background: radial-gradient(circle, rgba(212,175,55,0.2) 0%, transparent 70%);
-        }
-        .scene::after {
-          width: 300px;
-          height: 300px;
-          bottom: -80px;
-          left: -80px;
-          background: radial-gradient(circle, rgba(9,121,105,0.2) 0%, transparent 70%);
-        }
-
-        .envelope-container {
-          position: relative;
-          width: min(460px, 92vw);
-          height: min(680px, 85vh);
-          cursor: pointer;
-          transition: transform 0.6s ease;
-          transform-style: preserve-3d;
-        }
-
-        .envelope-container:not(.is-open):hover {
-          transform: scale(1.02);
-        }
-
-        /* Envelope Back Base */
-        .envelope-base {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(145deg, #722F37, #3B1C22);
-          border-radius: 6px;
-          box-shadow: 0 30px 60px -15px rgba(59,28,34,0.3), 0 0 0 1px rgba(212,175,55,0.4);
-          z-index: 1;
-        }
-
-        /* Card Container */
-        .card-container {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, #FFFFFF 0%, #FAF9F6 50%, #FDFBF7 100%);
-          border-radius: 6px;
-          z-index: 2;
-          overflow: hidden;
-          box-shadow: inset 0 0 30px rgba(9,121,105,0.1);
-          transform: scale(1);
-          transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-
-        .envelope-container.is-open .card-container {
-          transform: scale(1.03);
-          z-index: 4;
-        }
-
-        /* Elegant Gold Double Border */
-        .card-border {
-          position: absolute;
-          inset: 18px;
-          border: 1.5px solid rgba(212,175,55,0.5);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          padding: 40px 24px;
-          text-align: center;
-        }
-
-        .card-border::before {
-          content: '';
-          position: absolute;
-          inset: 7px;
-          border: 0.5px solid rgba(212,175,55,0.2);
-        }
-
-        /* Corner Ornaments */
-        .corner-ornament {
-          position: absolute;
-          width: 60px;
-          height: 60px;
-          pointer-events: none;
-          z-index: 3;
-        }
-        .corner-tl { top: 10px; left: 10px; }
-        .corner-tr { top: 10px; right: 10px; transform: scaleX(-1); }
-        .corner-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
-        .corner-br { bottom: 10px; right: 10px; transform: scale(-1, -1); }
-
-        /* Decorative Divider */
-        .divider {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          margin: 16px 0;
-          z-index: 2;
-        }
-        .divider-line {
-          width: 50px;
-          height: 0.5px;
-          background: linear-gradient(90deg, transparent, #D4AF37, transparent);
-        }
-        .divider-diamond {
-          width: 6px;
-          height: 6px;
-          background: #D4AF37;
-          transform: rotate(45deg);
-          opacity: 0.7;
-        }
-
-        /* Typography */
-        .text-eyebrow {
-          font-family: 'Montserrat', sans-serif;
-          font-size: 10px;
-          letter-spacing: 0.45em;
-          text-transform: uppercase;
-          color: #3B1C22;
-          margin-bottom: 20px;
-          margin-top: auto;
-          z-index: 2;
-          font-weight: 400;
-        }
-
-        .text-names {
-          font-family: "Great Vibes", cursive;
-          font-size: 60px;
-          line-height: 1.1;
-          color: #3B1C22;
-          margin: 0 0 10px 0;
-          font-weight: 400;
-          z-index: 2;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        }
-        
-        .text-ampersand {
-          font-family: "Great Vibes", cursive;
-          font-size: 40px;
-          display: block;
-          margin: -2px 0;
-          color: #D4AF37;
-          text-shadow: 0 1px 2px rgba(212,175,55,0.3);
-        }
-
-        .text-details {
-          font-family: 'Montserrat', sans-serif;
-          font-size: 9.5px;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-          color: #722F37;
-          line-height: 2.2;
-          margin-bottom: auto;
-          z-index: 2;
-          font-weight: 300;
-        }
-
-        .text-date {
-          display: block;
-          margin: 12px 0;
-          font-size: 11px;
-          font-weight: 500;
-          letter-spacing: 0.28em;
-          color: #3B1C22;
-        }
-
-        .text-event {
-          line-height: 1.6;
-          margin-top: 8px;
-          letter-spacing: 0.12em;
-        }
-
-        .text-church {
-          display: block;
-          font-family: "Cormorant Garamond", serif;
-          font-size: 14px;
-          font-style: italic;
-          font-weight: 400;
-          letter-spacing: 0.1em;
-          color: #3B1C22;
-          margin-top: 4px;
-          text-transform: none;
-        }
-
-        /* Envelope Fold (Left Flap) */
-        .flap-left {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 66%;
-          height: 100%;
-          background: linear-gradient(135deg, #097969 0%, #722F37 50%, #3B1C22 100%);
-          background-image: url("https://www.transparenttextures.com/patterns/cream-paper.png");
-          border-right: 1px solid rgba(212,175,55,0.3);
-          box-shadow: 10px 0 30px -10px rgba(59,28,34,0.2);
-          transform-origin: left center;
-          transform: rotateY(0deg);
-          transition: transform 1.5s cubic-bezier(0.25, 1, 0.3, 1), box-shadow 1.5s ease;
-          z-index: 5;
-          border-top-right-radius: 2px;
-          border-bottom-right-radius: 2px;
-        }
-
-        .flap-left::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          box-shadow: inset -3px 0 8px rgba(0,0,0,0.04);
-          pointer-events: none;
-        }
-
-        .envelope-container.is-open .flap-left {
-          transform: rotateY(-140deg);
-          box-shadow: -15px 0 25px -10px rgba(0,0,0,0.15);
-        }
-
-        /* Satin Ribbon */
-        .ribbon-wrap {
-          position: absolute;
-          top: 55%;
-          transform: translateY(-50%);
-          width: 100%;
-          z-index: 6;
-          transition: opacity 0.8s ease, transform 0.8s ease;
-        }
-
-        .envelope-container.is-open .ribbon-wrap {
-          opacity: 0;
-          transform: translateY(-50%) scale(1.05);
-          pointer-events: none;
-        }
-
-        .ribbon-band {
-          width: 100%;
-          height: 54px;
-          background: linear-gradient(
-            to bottom, 
-            #F0F0F0 0%, 
-            #FFFFFF 25%, 
-            #E8E8E8 50%, 
-            #FFFFFF 75%, 
-            #DCDCDC 100%
-          );
-          box-shadow: 0 4px 6px rgba(0,0,0,0.1), inset 0 1px rgba(255,255,255,0.5);
-        }
-
-        /* Bow Container */
-        .bow-center {
-          position: absolute;
-          top: 27px;
-          left: 55%;
-          transform: translate(-50%, -50%);
-          width: 160px;
-          height: 100px;
-        }
-
-        /* Image Bow styling */
-        .bow-image {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          mix-blend-mode: multiply;
-          filter: drop-shadow(0 6px 8px rgba(0,0,0,0.15)) contrast(1.05);
-          transform: scale(1.6);
-        }
-
-        .instruction-toast {
-          position: absolute;
-          bottom: -60px;
-          left: 50%;
-          transform: translateX(-50%);
-          color: #3B1C22;
-          font-family: "Montserrat", sans-serif;
-          font-size: 10px;
-          letter-spacing: 0.35em;
-          text-transform: uppercase;
-          opacity: 1;
-          transition: opacity 0.5s;
-          white-space: nowrap;
-          font-weight: 400;
-        }
-
-        .envelope-container.is-open .instruction-toast {
-          opacity: 0;
-        }
-
-        /* Shimmer animation for gold accents */
-        @keyframes shimmer {
-          0%, 100% { opacity: 0.4; }
-          50% { opacity: 0.8; }
-        }
-        .shimmer {
-          animation: shimmer 3s ease-in-out infinite;
-        }
-
-        @media (max-width: 600px) {
-          .envelope-container {
-            width: 340px;
-            height: min(600px, 85vh);
-          }
-          .text-names {
-            font-size: 42px;
-            margin-bottom: 0;
-          }
-          .text-eyebrow {
-            letter-spacing: 0.25em;
-            margin-bottom: 8px;
-          }
-          .divider {
-            margin: 8px 0;
-          }
-          .text-details {
-            line-height: 1.8;
-          }
-          .text-ampersand {
-            font-size: 32px;
-          }
-          .corner-ornament {
-            width: 45px;
-            height: 45px;
-          }
-          .card-border {
-            padding: 30px 16px;
-          }
-          .bow-center {
-            width: 140px;
-            height: 90px;
-          }
-        }
-      `}</style>
-
-      <div className="scene">
-        <div
-          className={`envelope-container ${opened ? 'is-open' : ''}`}
-          onClick={() => {
-            if (!opened) setOpened(true);
-          }}
+      {/* Envelope: every size inside is relative to its width (cqw). */}
+      <div
+        className="relative z-20"
+        style={{ width: 'min(82vw, 350px, 52svh)', aspectRatio: '5 / 6', containerType: 'inline-size' }}
+      >
+        <motion.div
+          className="absolute inset-0"
+          animate={cardOut ? { y: '60%', opacity: 0 } : { y: 0, opacity: 1 }}
+          transition={{ duration: 1, ease: 'easeInOut' }}
         >
-          {/* Base shadow behind the card */}
-          <div className="envelope-base"></div>
+          {/* Inside of the envelope */}
+          <div className="absolute inset-0 rounded-[3cqw] bg-[#D9708F] shadow-[0_30px_60px_rgba(181,56,106,0.35)]" />
 
-          {/* Inner Card */}
-          <div className="card-container">
-            <div className="card-border">
-              {/* 4 Corner Gold Ornaments */}
-              <svg className="corner-ornament corner-tl" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5,5 L5,25 C5,15 15,5 25,5 L5,5 Z" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.6"/>
-                <path d="M5,5 L5,18 C5,12 12,5 18,5 L5,5 Z" fill="#D4AF37" opacity="0.08"/>
-                <circle cx="5" cy="5" r="2" fill="#D4AF37" opacity="0.5"/>
-                <path d="M8,5 Q12,8 5,12" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4"/>
-                <path d="M5,8 Q8,12 12,5" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4" className="shimmer"/>
-              </svg>
-              <svg className="corner-ornament corner-tr" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5,5 L5,25 C5,15 15,5 25,5 L5,5 Z" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.6"/>
-                <path d="M5,5 L5,18 C5,12 12,5 18,5 L5,5 Z" fill="#D4AF37" opacity="0.08"/>
-                <circle cx="5" cy="5" r="2" fill="#D4AF37" opacity="0.5"/>
-                <path d="M8,5 Q12,8 5,12" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4"/>
-                <path d="M5,8 Q8,12 12,5" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4" className="shimmer"/>
-              </svg>
-              <svg className="corner-ornament corner-bl" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5,5 L5,25 C5,15 15,5 25,5 L5,5 Z" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.6"/>
-                <path d="M5,5 L5,18 C5,12 12,5 18,5 L5,5 Z" fill="#D4AF37" opacity="0.08"/>
-                <circle cx="5" cy="5" r="2" fill="#D4AF37" opacity="0.5"/>
-                <path d="M8,5 Q12,8 5,12" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4"/>
-                <path d="M5,8 Q8,12 12,5" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4" className="shimmer"/>
-              </svg>
-              <svg className="corner-ornament corner-br" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-                <path d="M5,5 L5,25 C5,15 15,5 25,5 L5,5 Z" fill="none" stroke="#D4AF37" strokeWidth="0.8" opacity="0.6"/>
-                <path d="M5,5 L5,18 C5,12 12,5 18,5 L5,5 Z" fill="#D4AF37" opacity="0.08"/>
-                <circle cx="5" cy="5" r="2" fill="#D4AF37" opacity="0.5"/>
-                <path d="M8,5 Q12,8 5,12" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4"/>
-                <path d="M5,8 Q8,12 12,5" stroke="#D4AF37" strokeWidth="0.5" fill="none" opacity="0.4" className="shimmer"/>
-              </svg>
-
-              <div className="text-eyebrow">
-                {currentGuest ? `Dear ${currentGuest},` : 'Promise of Love'}
-              </div>
-
-              <div className="divider">
-                <div className="divider-line" />
-                <div className="divider-diamond" />
-                <div className="divider-line" />
-              </div>
-
-              <h1 className="text-names">
-                {wedding.bride}
-                <span className="text-ampersand">&</span>
-                {wedding.groom}
-              </h1>
-
-              <div className="divider">
-                <div className="divider-line" />
-                <div className="divider-diamond" />
-                <div className="divider-line" />
-              </div>
-
-              <div className="text-details">
-                Request the honour of your presence<br />
-                <span className="text-date">{wedding.dateText.full}</span>
-                <div className="text-event">
-                  {reception.title} · {reception.time}
-                  <span className="text-church">{reception.venue}, {reception.area}</span>
-                </div>
-              </div>
+          {/* Flap; drops behind the card once it has swung past upright */}
+          <motion.div
+            className="absolute inset-x-0 top-0 h-[52%] origin-top"
+            style={{
+              transformStyle: 'preserve-3d',
+              transformPerspective: 1100,
+              zIndex: opened ? 0 : 30,
+              transition: 'z-index 0s 0.8s',
+            }}
+            initial={{ rotateX: 0 }}
+            animate={{ rotateX: opened ? 180 : 0 }}
+            transition={{ delay: 0.35, duration: 0.95, ease: [0.45, 0, 0.3, 1] }}
+          >
+            <div className="absolute inset-0 [backface-visibility:hidden]">
+              <div className="absolute inset-0 translate-y-[1.6cqw] bg-[#B5386A]/25 blur-[1.5cqw]" style={{ clipPath: flapShape }} />
+              <div className="absolute inset-0 bg-[#F0A3B9]" style={{ clipPath: flapShape }} />
+              <div
+                className="absolute inset-0 -translate-y-[1cqw] bg-gradient-to-b from-[#FBD0DC] to-[#F6B3C6]"
+                style={{ clipPath: flapShape }}
+              />
             </div>
+            <div
+              className="absolute inset-0 bg-gradient-to-b from-[#D9708F] to-[#E88FA9] [backface-visibility:hidden]"
+              style={{ clipPath: flapShape, transform: 'rotateX(180deg) scaleY(-1)' }}
+            />
+          </motion.div>
+
+          {/* Front pocket */}
+          <svg
+            viewBox="0 0 500 600"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-full rounded-[3cqw] z-20 pointer-events-none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="pocket" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#FCDCE5" />
+                <stop offset="1" stopColor="#F6B7C9" />
+              </linearGradient>
+            </defs>
+            <path d="M0 0 L265 330 L0 600Z" fill="#F9C6D4" />
+            <path d="M500 0 L235 330 L500 600Z" fill="#F9C6D4" />
+            <path d="M0 600 L228 306 Q250 282 272 306 L500 600Z" fill="url(#pocket)" stroke="#EE9FB6" strokeWidth="2" />
+          </svg>
+        </motion.div>
+
+        {/* Invitation card: rises out of the pocket, then settles in front */}
+        <motion.div
+          className="absolute inset-x-[4%] inset-y-[3%]"
+          style={{ zIndex: cardOut ? 40 : 10 }}
+          initial={{ y: 0, scale: 0.96, opacity: 0 }}
+          animate={
+            cardOut
+              ? { y: 0, scale: 1.12, opacity: 1 }
+              : opened
+                ? { y: '-62%', scale: 0.96, opacity: 1 }
+                : { y: 0, scale: 0.96, opacity: 0 }
+          }
+          transition={
+            cardOut
+              ? { duration: 1.1, ease: [0.22, 1, 0.36, 1] }
+              : { delay: CARD_RISES, duration: 1.1, ease: 'easeInOut', opacity: { delay: 0.4, duration: 0 } }
+          }
+        >
+          <div className="absolute inset-0 rounded-[2.5cqw] bg-gradient-to-b from-white to-[#FFF1F5] shadow-[0_12px_40px_rgba(181,56,106,0.28)]" />
+          <div className="absolute inset-[3cqw] rounded-[1.5cqw] border border-brand-beige/70" />
+          <div className="relative h-full px-[7cqw] flex flex-col items-center justify-center text-center text-brand-mocha">
+            <p className="font-sans uppercase tracking-[0.2em] text-[2.8cqw] text-brand-beige-deep mb-[4cqw]">
+              {reception.title}
+            </p>
+            <p className="font-display text-[14cqw] leading-none">{wedding.bride}</p>
+            <p className="font-display text-[10cqw] leading-tight text-brand-beige-deep">&amp;</p>
+            <p className="font-display text-[14cqw] leading-none">{wedding.groom}</p>
+            <div className="w-[24cqw] h-px bg-brand-beige my-[5cqw]" />
+            <p className="font-serif font-semibold text-[5.2cqw]">{wedding.dateText.full}</p>
+            <p className="font-serif text-[4.8cqw]">{reception.time}</p>
+            <p className="font-serif italic text-[4.6cqw] leading-snug mt-[2.5cqw]">
+              {reception.venue}, {reception.area}
+            </p>
           </div>
+        </motion.div>
 
-          {/* Opening Left Flap */}
-          <div className="flap-left"></div>
-
-          {/* Ribbon Wrapper */}
-          <div className="ribbon-wrap">
-            <div className="ribbon-band"></div>
-            <div className="bow-center">
-              {/* Photorealistic Satin Bow Image */}
-              <img src="/ivory_satin_bow-removebg-preview.png" alt="Satin Bow" className="bow-image" />
-            </div>
+        {/* Petals released when the seal breaks */}
+        {opened && (
+          <div className="absolute left-1/2 top-1/2 z-50 pointer-events-none" aria-hidden="true">
+            {burstPetals.map((petal, i) => (
+              <motion.svg
+                key={i}
+                viewBox="0 0 24 24"
+                width={petal.size}
+                height={petal.size}
+                className="absolute"
+                initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+                animate={{ x: petal.x, y: petal.y, scale: 1, rotate: petal.rotate, opacity: 0 }}
+                transition={{ duration: 2.2, delay: 0.15, ease: 'easeOut', opacity: { delay: 1.1, duration: 1.2 } }}
+              >
+                <path d="M12 2C5 7 4 16 12 22C20 16 19 7 12 2Z" fill={petal.color} />
+              </motion.svg>
+            ))}
           </div>
+        )}
 
-          <div className="instruction-toast">Click to unwrap</div>
-        </div>
+        {/* Wax seal */}
+        <motion.button
+          type="button"
+          onClick={open}
+          disabled={opened}
+          aria-label="Open the invitation"
+          className="absolute left-1/2 top-[51%] w-[25cqw] h-[25cqw] -ml-[12.5cqw] -mt-[12.5cqw] z-50 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-beige-deep disabled:pointer-events-none"
+          animate={opened ? { scale: 1.5, opacity: 0 } : { scale: [1, 1.06, 1], opacity: 1 }}
+          transition={opened ? { duration: 0.45 } : { scale: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+        >
+          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_5px_8px_rgba(110,25,60,0.45)]" aria-hidden="true">
+            <defs>
+              <radialGradient id="wax" cx="35%" cy="30%" r="75%">
+                <stop offset="0" stopColor="#E0749A" />
+                <stop offset="0.55" stopColor="#B5386A" />
+                <stop offset="1" stopColor="#8A2350" />
+              </radialGradient>
+            </defs>
+            <path
+              d="M50 3C61 1 68 8 77 12C88 17 95 25 95 37C95 46 99 53 96 63C92 75 84 81 75 89C66 97 56 95 46 97C34 98 26 91 17 84C7 76 5 66 4 55C3 44 4 34 11 24C19 13 36 5 50 3Z"
+              fill="url(#wax)"
+            />
+            <circle cx="50" cy="50" r="34" fill="none" stroke="#7D1F48" strokeOpacity="0.55" strokeWidth="2.5" />
+            <circle cx="50" cy="51" r="34" fill="none" stroke="#F3A9C1" strokeOpacity="0.5" strokeWidth="1" />
+            <text x="50" y="57" textAnchor="middle" fontSize="19" fill="#FFE3EB" style={{ fontFamily: 'var(--font-display)' }}>
+              {wedding.bride[0]}&amp;{wedding.groom[0]}
+            </text>
+          </svg>
+        </motion.button>
       </div>
-    </>
+
+      <motion.p
+        className="absolute bottom-[7%] inset-x-0 text-center z-10 font-sans text-[11px] sm:text-xs uppercase tracking-[0.3em] text-brand-beige-deep"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: opened ? 0 : 1 }}
+        transition={{ duration: 0.6, delay: opened ? 0 : 0.8 }}
+      >
+        Tap the seal to open
+      </motion.p>
+
+      {/* Fades into the invitation */}
+      <motion.div
+        className="absolute inset-0 z-[60] bg-brand-ivory pointer-events-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: opened ? 1 : 0 }}
+        transition={{ delay: opened ? FADE_OUT : 0, duration: DONE - FADE_OUT }}
+      />
+    </div>
   );
 }

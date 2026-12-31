@@ -24,7 +24,7 @@ export const Location: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 1, ease: 'easeOut' }}
-            className="flex flex-col bg-white/90 rounded-[2.5rem] shadow-[0_30px_60px_rgba(176,137,104,0.15)] border border-brand-beige/30 overflow-hidden"
+            className="flex flex-col bg-white/90 rounded-[2.5rem] shadow-[0_30px_60px_rgba(181,56,106,0.15)] border border-brand-beige/30 overflow-hidden"
           >
             <div className="h-2 bg-gradient-to-r from-brand-champagne via-brand-beige to-brand-beige-deep" />
 
@@ -53,7 +53,7 @@ export const Location: React.FC = () => {
                 href={mapLinkUrl(reception.mapQuery)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-3 bg-stone-800 text-brand-champagne px-8 py-4 rounded-full font-sans tracking-[0.2em] text-xs uppercase hover:bg-stone-900 transition-all duration-300 active:scale-95"
+                className="mt-auto inline-flex items-center gap-3 bg-brand-beige-deep text-white px-8 py-4 rounded-full font-sans tracking-[0.2em] text-xs uppercase hover:bg-brand-mocha transition-all duration-300 active:scale-95"
               >
                 <Navigation className="w-4 h-4 text-brand-gold" />
                 Open Live Location
