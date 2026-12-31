@@ -35,6 +35,6 @@ export const mapLinkUrl = (query: string) =>
 
 /**
  * Web App URL (ends in /exec) of code.ts deployed for this wedding's Google Sheet.
- * While empty, the RSVP and wishes forms show an error instead of saving.
  */
-export const GOOGLE_SCRIPT_URL: string = '';
+export const GOOGLE_SCRIPT_URL: string =
+  'https://script.google.com/macros/s/AKfycbziPXIVyAFe5lEAN0-CIbn7egMZx0hJ5z7N8bVlaZ5JCVJ4-iUW9uY3vrnkh9ydzWje3g/exec';
